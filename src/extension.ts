@@ -3,7 +3,15 @@ import * as cheerio from "cheerio";
 import * as fs from "fs";
 import * as path from "path";
 import { window, languages, TextDocument, DiagnosticCollection, Diagnostic } from "vscode";
-import { isElement, Configuration, walk, WebviewMessageSchema } from "./util";
+import {
+  isElement,
+  Configuration,
+  walk,
+  WebviewMessageSchema,
+  SummarizeDiagnostics,
+  EmptySummary,
+  AddSummaries,
+} from "./util";
 import { GuidelineList } from "./guidelineChecks";
 import GenerateReportContent from "./generateView";
 import { FileDiagnostics, FileStats, Results } from "./types";
@@ -12,7 +20,7 @@ export function activate(context: vscode.ExtensionContext) {
   new Configuration(context); //Init the config object for the rest of the lifetime of the extension
 
   //This collection will persist throughout life of extension
-  const diagnostics = languages.createDiagnosticCollection("Test");
+  const diagnostics = languages.createDiagnosticCollection("accessibility-checker");
   const document = window.activeTextEditor?.document;
 
   //Run check once on startup and then listen for document changes for future checks
@@ -33,8 +41,18 @@ export function activate(context: vscode.ExtensionContext) {
     }
   });
 
-  const ParseOnEditDispose = vscode.workspace.onDidChangeTextDocument((editor) => {
-    GenerateDiagnostics(editor.document, diagnostics);
+  //Debounce re-parsing while typing: a full parse on every keystroke is expensive for large documents.
+  const pendingParses = new Map<string, NodeJS.Timeout>();
+  const ParseOnEditDispose = vscode.workspace.onDidChangeTextDocument((event) => {
+    const key = event.document.uri.toString();
+    clearTimeout(pendingParses.get(key));
+    pendingParses.set(
+      key,
+      setTimeout(() => {
+        pendingParses.delete(key);
+        GenerateDiagnostics(event.document, diagnostics);
+      }, 300)
+    );
   });
 
   const ParseCommandDispose = vscode.commands.registerCommand("accessibility-checker.generateReport", () => {
@@ -78,22 +96,37 @@ export function activate(context: vscode.ExtensionContext) {
 
   checkerStatusBar3.command = "accessibility-checker.generateJson";
   checkerStatusBar3.text = "$(bracket) Generate JSON data";
-  checkerStatusBar3.show()
-
+  checkerStatusBar3.show();
 
   const CleanupOnDocCloseDispose = vscode.workspace.onDidCloseTextDocument((document) =>
     diagnostics.delete(document.uri)
   );
 
+  //Status bar counter: this file's accessibility errors/warnings at a glance. Click to open the Problems panel.
+  const summaryStatusBar = window.createStatusBarItem("accessibility-checker.summary", vscode.StatusBarAlignment.Left, 50);
+  summaryStatusBar.name = "Accessibility Checker Summary";
+  summaryStatusBar.command = "workbench.actions.view.problems";
+  const refreshSummary = () => UpdateSummaryStatusBar(summaryStatusBar, diagnostics);
+  const SummaryOnDiagnosticsDispose = languages.onDidChangeDiagnostics(refreshSummary);
+  const SummaryOnFocusDispose = window.onDidChangeActiveTextEditor(refreshSummary);
+  refreshSummary();
+
   context.subscriptions.push(
+    summaryStatusBar,
+    SummaryOnDiagnosticsDispose,
+    SummaryOnFocusDispose,
+    diagnostics,
     ParseOnFocusDispose,
     ParseOnEditDispose,
     ParseOnConfigUpdateDispose,
     ParseCommandDispose,
     checkerStatusBar,
     checkerStatusBar2,
+    checkerStatusBar3,
     CleanupOnDocCloseDispose,
-    CreateFileCommandDispose
+    CreateFileCommandDispose,
+    CreateJSONCommandDispose,
+    { dispose: () => pendingParses.forEach((timer) => clearTimeout(timer)) }
   );
 }
 
@@ -129,6 +162,60 @@ function GenerateDiagnostics(document: TextDocument, workspaceDiagnostics: Diagn
   workspaceDiagnostics.set(document.uri, newDiagnostics);
 }
 
+function UpdateSummaryStatusBar(item: vscode.StatusBarItem, collection: DiagnosticCollection): void {
+  const editor = window.activeTextEditor;
+  if (!editor || !languages.match({ language: "html" }, editor.document)) {
+    item.hide();
+    return;
+  }
+  const file = SummarizeDiagnostics(collection.get(editor.document.uri) ?? []);
+  let checked = EmptySummary();
+  collection.forEach((uri, list) => {
+    checked = AddSummaries(checked, SummarizeDiagnostics(list));
+  });
+
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  item.text =
+    file.total === 0
+      ? "$(accessibility) No accessibility issues"
+      : `$(accessibility) ${plural(file.errors, "error")}, ${plural(file.warnings, "warning")}`;
+  item.backgroundColor =
+    file.errors > 0
+      ? new vscode.ThemeColor("statusBarItem.errorBackground")
+      : file.warnings > 0
+        ? new vscode.ThemeColor("statusBarItem.warningBackground")
+        : undefined;
+  item.accessibilityInformation = {
+    label: `Accessibility Checker: ${plural(file.errors, "error")} and ${plural(file.warnings, "warning")} in this file. Open the Problems panel.`,
+    role: "button",
+  };
+
+  const [perceivable, operable, understandable, robust] = file.byPrinciple;
+  const tooltip = new vscode.MarkdownString(
+    [
+      "**Accessibility Checker: this file**",
+      "",
+      "| | |",
+      "|:--|--:|",
+      `| Errors | ${file.errors} |`,
+      `| Warnings | ${file.warnings} |`,
+      `| **Total** | **${file.total}** |`,
+      `| Perceivable | ${perceivable} |`,
+      `| Operable | ${operable} |`,
+      `| Understandable | ${understandable} |`,
+      `| Robust | ${robust} |`,
+      `| Best practice (no WCAG code) | ${file.bestPractice} |`,
+      "",
+      `All checked files: ${plural(checked.total, "issue")} in ${plural(checked.filesWithIssues, "file")} ` +
+        `(${plural(checked.errors, "error")}, ${plural(checked.warnings, "warning")}).`,
+      "",
+      "Click to open the Problems panel. Run **Generate Report** for totals across the whole workspace.",
+    ].join("\n")
+  );
+  item.tooltip = tooltip;
+  item.show();
+}
+
 function GenerateReportData() {
   if (!vscode.workspace.workspaceFolders) return;
 
@@ -139,7 +226,7 @@ function GenerateReportData() {
   let messages: string[] = [];
   const results: FileStats[] = [];
   let codeMap: Record<string, string> = {};
-
+  let summary = EmptySummary(); //Workspace-wide totals for the report summary and JSON export
 
   //User can hypothetically have multiple workspaces in one window
   for (const folder of vscode.workspace.workspaceFolders) {
@@ -165,8 +252,10 @@ function GenerateReportData() {
         amount: tempResults.amount,
         messages: tempResults.messages,
         codeMap: tempResults.codeMap,
+        summary: tempResults.summary,
       },
     });
+    summary = AddSummaries(summary, tempResults.summary);
     //This is the merging of data. Ignore this when judging the code
     codeMap = {...codeMap, ...tempResults.codeMap};
     for (const guideline of tempResults.guidelines) {
@@ -188,7 +277,12 @@ function GenerateReportData() {
   //I casted it to a set to remove duplicates, but then the length doesn't match guidelines... fix this later
   messages = [...new Set(messages)].slice(0, guidelines.length);
 
-  return { guidelines, tallies, amount, messages, codeMap, results };
+  return { guidelines, tallies, amount, messages, codeMap, summary, results };
+}
+
+/** Report data for when no folder is open. */
+function EmptyReportData(): NonNullable<ReturnType<typeof GenerateReportData>> {
+  return { guidelines: [], tallies: [0, 0, 0, 0], amount: [], messages: [], codeMap: {}, summary: EmptySummary(), results: [] };
 }
 
 function getTallies(diagnostics: Diagnostic[]): Results {
@@ -234,7 +328,7 @@ function getTallies(diagnostics: Diagnostic[]): Results {
     amntStrg.push(func.toString());
   });
 
-  return { guidelines, tallies, amount: amntStrg, messages, codeMap };
+  return { guidelines, tallies, amount: amntStrg, messages, codeMap, summary: SummarizeDiagnostics(diagnostics) };
 }
 
 function sortDiagnostics(diagnostics: Diagnostic[]) {
@@ -266,20 +360,13 @@ function sortCodes(codeMap: Record<string, string>){
 async function GenerateJSON(context: vscode.ExtensionContext) {
   if (!vscode.workspace.workspaceFolders) return;
 
-  const { guidelines, tallies, amount, messages, codeMap, results } = GenerateReportData() || {
-    guidelines: [],
-    tallies: [],
-    amount: [],
-    messages: [],
-    results: [],
-  };
-  
-  const jsonContent = JSON.stringify({ guidelines, tallies, amount, messages, results })
+  const { guidelines, tallies, amount, messages, codeMap, summary, results } = GenerateReportData() ?? EmptyReportData();
 
-  const path = vscode.Uri.joinPath(vscode.workspace.workspaceFolders[0].uri, "ACReport.html").fsPath;
+  //summary first, so the totals are at the top of the file
+  const jsonContent = JSON.stringify({ summary, guidelines, tallies, amount, messages, codeMap, results }, null, 2);
 
   const desiredPathInfo = await window.showSaveDialog({
-    defaultUri: vscode.workspace.workspaceFolders[0].uri,
+    defaultUri: vscode.Uri.joinPath(vscode.workspace.workspaceFolders[0].uri, "ACReport.json"),
     filters: { "JSON Document": ["json"] },
   });
   if (desiredPathInfo) {
@@ -290,13 +377,7 @@ async function GenerateJSON(context: vscode.ExtensionContext) {
 async function GenerateReportFile(context: vscode.ExtensionContext) {
   if (!vscode.workspace.workspaceFolders) return;
 
-  const { guidelines, tallies, amount, messages, codeMap, results } = GenerateReportData() || {
-    guidelines: [],
-    tallies: [],
-    amount: [],
-    messages: [],
-    results: [],
-  };
+  const { guidelines, tallies, amount, messages, codeMap, summary, results } = GenerateReportData() ?? EmptyReportData();
 
   const htmlContent = GenerateReportContent({
     type: "file",
@@ -306,13 +387,11 @@ async function GenerateReportFile(context: vscode.ExtensionContext) {
       vscode.Uri.joinPath(context.extensionUri, "src", "report", "report.js"),
     ],
     viewPath: vscode.Uri.joinPath(context.extensionUri, "src", "report", "report.html").fsPath,
-    data: JSON.stringify({ guidelines, tallies, amount, messages, results }),
+    data: JSON.stringify({ guidelines, tallies, amount, messages, codeMap, summary, results }),
   });
 
-  const path = vscode.Uri.joinPath(vscode.workspace.workspaceFolders[0].uri, "ACReport.html").fsPath;
-
   const desiredPathInfo = await window.showSaveDialog({
-    defaultUri: vscode.workspace.workspaceFolders[0].uri,
+    defaultUri: vscode.Uri.joinPath(vscode.workspace.workspaceFolders[0].uri, "ACReport.html"),
     filters: { "HTML Document": ["html"] },
   });
   if (desiredPathInfo) {
@@ -323,14 +402,7 @@ async function GenerateReportFile(context: vscode.ExtensionContext) {
 
 function CreateWebview(context: vscode.ExtensionContext) {
   window.showInformationMessage("Generating Report...");
-  const { guidelines, tallies, amount, messages, codeMap, results } = GenerateReportData() || {
-    guidelines: [],
-    tallies: [],
-    amount: [],
-    messages: [],
-    codeMap: {},
-    results: [],
-  };
+  const { guidelines, tallies, amount, messages, codeMap, summary, results } = GenerateReportData() ?? EmptyReportData();
 
   // Create a webview panel
   const panel = vscode.window.createWebviewPanel(
@@ -357,11 +429,16 @@ function CreateWebview(context: vscode.ExtensionContext) {
     viewPath: viewPath.fsPath,
   });
 
-  // Set the HTML content then send the data, triggering our scripts to run
-  panel.webview.html = htmlContent;
-  panel.webview.postMessage({ guidelines, tallies, amount, messages, codeMap, results });
+  //Register the listener before setting HTML. The webview script posts "ready" once its own message listener is
+  //attached; only then do we send the data. Posting immediately after setting `html` can race the script load.
   panel.webview.onDidReceiveMessage(async (rawMessage) => {
-    const message = WebviewMessageSchema.parse(rawMessage);
+    if (rawMessage?.command === "ready") {
+      panel.webview.postMessage({ guidelines, tallies, amount, messages, codeMap, summary, results });
+      return;
+    }
+    const parsed = WebviewMessageSchema.safeParse(rawMessage);
+    if (!parsed.success) return;
+    const message = parsed.data;
     switch (message.command) {
       case "linkTo":
         const fileURI = vscode.Uri.file(message.path);
@@ -396,4 +473,5 @@ function CreateWebview(context: vscode.ExtensionContext) {
         });
     }
   });
+  panel.webview.html = htmlContent;
 }

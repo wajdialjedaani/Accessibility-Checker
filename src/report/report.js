@@ -181,13 +181,35 @@ function TreeView(root, container, options) {
 
     container.innerHTML = "";
     container.appendChild(cnt);
+
+    //reload() rebuilds the DOM, so restore keyboard focus to the node that was just activated.
+    if (focusedNode) {
+      container.querySelectorAll("span.tj_description").forEach(function (el) {
+        if (el.tj_node === focusedNode) el.focus();
+      });
+      focusedNode = null;
+    }
   };
+
+  var focusedNode = null;
 
   function renderNode(node) {
     var li_outer = document.createElement("li");
     var span_desc = document.createElement("span");
     span_desc.className = "tj_description";
     span_desc.tj_node = node;
+
+    //Keyboard access: focusable, announced as a button, activated with Enter/Space like a click.
+    span_desc.tabIndex = 0;
+    span_desc.setAttribute("role", "button");
+    if (!node.isLeaf()) span_desc.setAttribute("aria-expanded", String(node.isExpanded()));
+    span_desc.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        focusedNode = node;
+        span_desc.click();
+      }
+    });
 
     if (!node.isEnabled()) {
       li_outer.setAttribute("disabled", "");
@@ -735,7 +757,8 @@ if (typeof Chart === "undefined") {
 //names will remain the same as they are within extension.ts. They are properties of the data object.
 //I currently destructure all the important ones into their own vars.
 if (typeof acquireVsCodeApi === "function") {
-  //We are located in a VSCode Webview
+  //We are located in a VSCode Webview. acquireVsCodeApi() may only be called once per webview.
+  const vscode = acquireVsCodeApi();
   window.addEventListener("message", async (event) => {
     const chartjs = await import("../chart/chart.js");
     ({
@@ -761,9 +784,10 @@ if (typeof acquireVsCodeApi === "function") {
       Legend,
       Tooltip
     );
-    const vscode = acquireVsCodeApi();
     main({ ...event.data, vscode });
   });
+  //Tell the extension we are listening; it sends the report data in response.
+  vscode.postMessage({ command: "ready" });
 } else {
   //We are located in a web browser
   document.querySelector("body").classList.add("web-dark");
@@ -776,11 +800,11 @@ function main(props) {
   //Generate tabs once, and pre-generate the summary to display initially
   const mainContainer = document.getElementById("container");
   const emptyContainer = document.getElementById("empty-container");
-  const tabs = document.querySelector(".tab");
   InitListeners();
+  RenderSummary(props.summary, "All files");
   if (props.guidelines.length === 0) {
+    //(Previously also hid a ".tab" element that no longer exists, which threw and left the empty state unshown.)
     mainContainer.style.display = "none";
-    tabs.style.display = "none";
     emptyContainer.style.display = "block";
   } else {
     mainContainer.style.display = "block";
@@ -825,6 +849,7 @@ function GenerateTree(props) {
           element.classList.remove("active");
         });
         event.target.classList.add("active");
+        RenderSummary(props.summary, "All files");
         if (props.guidelines.length === 0) {
           document.getElementById("container").style.display = "none";
           document.getElementById("empty-container").style.display = "block";
@@ -843,14 +868,15 @@ function GenerateTree(props) {
       });
     }
     if (tree.path) {
-      console.log(tree.name);
       node.on("click", (event) => {
         EraseContents();
         document.querySelectorAll(".tj_container li span.tj_description.tj_leaf.active").forEach((element) => {
           element.classList.remove("active");
         });
         event.target.classList.add("active");
-        const result = files.find((file) => file.title === tree.name);
+        //Match on the full relative path: file names alone collide (e.g. several index.html files).
+        const result = files.find((file) => file.relativePath === tree.path);
+        RenderSummary(result.statistics.summary, result.relativePath.replace(/^\.[\\/]/, ""));
         if (result.statistics.guidelines.length === 0) {
           document.getElementById("container").style.display = "none";
           document.getElementById("empty-container").style.display = "block";
@@ -874,6 +900,26 @@ function GenerateTree(props) {
 
   const root = recurse(fileTree);
   const view = new TreeView(root, ".tree");
+}
+
+//Fills the summary tiles at the top of the report. `scope` is "All files" or the selected file's path.
+function RenderSummary(summary, scope) {
+  if (!summary) return;
+  const set = (id, value) => (document.getElementById(id).textContent = String(value));
+  set("summary-scope", scope);
+  set("sum-total", summary.total);
+  set("sum-errors", summary.errors);
+  set("sum-warnings", summary.warnings);
+  set("sum-wcag", summary.wcag);
+  set("sum-best-practice", summary.bestPractice);
+  //"Files with issues" only makes sense for the whole workspace.
+  set("sum-files", `${summary.filesWithIssues} of ${summary.files}`);
+  document.getElementById("sum-files-tile").hidden = scope !== "All files";
+  const [perceivable, operable, understandable, robust] = summary.byPrinciple;
+  set(
+    "sum-principles",
+    `By WCAG principle: Perceivable ${perceivable} · Operable ${operable} · Understandable ${understandable} · Robust ${robust}`
+  );
 }
 
 function InitListeners() {
@@ -1053,6 +1099,8 @@ function GenerateTables({ guidelines, tallies, amount, messages, codeMap }) {
     ToggleOnDarkMode([pieChart, barChart]);
   }
 
+  //Disconnect the previous watcher: it references charts that EraseContents() has destroyed.
+  ThemeWatcher?.disconnect();
   ThemeWatcher = new ClassWatcher(
     document.querySelector("body"),
     "vscode-light",
@@ -1066,8 +1114,9 @@ function GenerateTables({ guidelines, tallies, amount, messages, codeMap }) {
 }
 
 function GenerateList({ result: fileData, vscode } = { result: undefined, vscode: undefined }) {
-  if (!fileData || !vscode) {
-    console.log("test");
+  //Per-file error list. Shown in both the webview and the exported HTML file; locations are only clickable
+  //(jump to source) inside VS Code.
+  if (!fileData) {
     document.querySelector(".list-container").style.display = "none";
     return;
   }
@@ -1089,18 +1138,25 @@ function GenerateList({ result: fileData, vscode } = { result: undefined, vscode
   for (const diagnostic of fileData.diagnostics) {
     const row = document.createElement("div");
     row.classList.add("list-row");
-    const link = document.createElement("a");
+    //Ranges are 0-based; editors display 1-based line:column.
+    const location = `${diagnostic.range[0].line + 1}:${diagnostic.range[0].character + 1}`;
+    const link = document.createElement(vscode ? "a" : "div");
     link.classList.add("list-item");
-    link.classList.add("list-link");
+    if (vscode) {
+      //href makes the anchor focusable and operable from the keyboard.
+      link.classList.add("list-link");
+      link.href = "#";
+      link.setAttribute("aria-label", `Go to line ${location}: ${diagnostic.message}`);
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        LinkToError({ path: fileData.path, diagnostic, vscode });
+      });
+    }
     const fileName = document.createElement("div");
     fileName.classList.add("list-item");
     fileName.classList.add("list-message");
-    fileName.innerHTML = escape(diagnostic.message);
-    link.innerHTML = `${diagnostic.range[0].line}:${diagnostic.range[0].character}`;
-
-    link.addEventListener("click", () => {
-      if (vscode) LinkToError({ path: fileData.path, diagnostic, vscode });
-    });
+    fileName.textContent = diagnostic.message;
+    link.textContent = location;
 
     row.appendChild(link);
     row.appendChild(fileName);

@@ -357,3 +357,67 @@ th.message {
   text-align: center;
   box-sizing: border-box;
 }
+
+/* ---- Summary totals ---------------------------------------------------- */
+.summary {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 10px 0 20px;
+  color: var(--vscode-foreground, inherit);
+}
+
+.web-dark .summary {
+  color: #ffffff;
+}
+
+.summary h2 {
+  margin: 0 0 10px;
+}
+
+.summary-tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tile {
+  flex: 1 1 140px;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  border: 1px solid var(--vscode-panel-border, #808080);
+  border-left-width: 6px;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+.tile-value {
+  font-size: 2em;
+  font-weight: bold;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.tile-label {
+  font-size: 0.95em;
+}
+
+/* Colour marks the tile edge only; numbers stay in the normal text colour for contrast in every theme. */
+.tile-total {
+  border-left-color: var(--vscode-focusBorder, #3794ff);
+}
+
+.tile-errors {
+  border-left-color: var(--vscode-errorForeground, #f48771);
+}
+
+.tile-warnings {
+  border-left-color: var(--vscode-editorWarning-foreground, #cca700);
+}
+
+.summary-principles {
+  margin: 10px 0 0;
+}

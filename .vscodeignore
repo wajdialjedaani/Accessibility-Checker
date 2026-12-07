@@ -3,6 +3,11 @@
 out/**
 node_modules/**
 src/**
+# The report view and charting library are read from src/ at runtime and must ship in the VSIX.
+!src/report/**
+!src/chart/**
+test-fixtures/**
+docs/**
 .gitignore
 .yarnrc
 webpack.config.js

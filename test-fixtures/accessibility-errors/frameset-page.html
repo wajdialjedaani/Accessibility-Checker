@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!--
+  Frameset fixture. <frame> and <frameset> only exist in a frameset page (a page with no <body>),
+  so their 5 instances each live here. Every frame has a title, so the 4.1.2 frame-title rule does not fire.
+  Expected: [BP frameset] x5, [BP frame] x5. Nothing else.
+-->
+<html lang="en">
+<head>
+  <title>Frameset fixture: 5 framesets, 5 frames</title>
+</head>
+<!-- [BP frameset 1/5] -->
+<frameset cols="20%,80%">
+  <!-- [BP frame 1/5] -->
+  <frame src="nav.html" title="Navigation">
+  <!-- [BP frameset 2/5] -->
+  <frameset rows="50%,50%">
+    <!-- [BP frame 2/5] -->
+    <frame src="top.html" title="Top panel">
+    <!-- [BP frameset 3/5] -->
+    <frameset cols="50%,50%">
+      <!-- [BP frame 3/5] uppercase -->
+      <FRAME SRC="left.html" TITLE="Left panel">
+      <!-- [BP frameset 4/5] -->
+      <frameset rows="*,*">
+        <!-- [BP frame 4/5] self-closing, single quotes -->
+        <frame src='bottom.html' title='Bottom panel' />
+        <!-- [BP frameset 5/5] uppercase -->
+        <FRAMESET COLS="*">
+          <!-- [BP frame 5/5] noresize attribute -->
+          <frame src="corner.html" title="Corner panel" noresize>
+        </FRAMESET>
+      </frameset>
+    </frameset>
+  </frameset>
+</frameset>
+</html>

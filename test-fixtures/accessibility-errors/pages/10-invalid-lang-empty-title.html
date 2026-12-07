@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<!--
+  Page-level fixture 10/10 (unassigned code with region; title containing only a newline). Expected errors on this page:
+    [3.1.1] lang="zz-ZZ" is not a recognised language code
+    [2.4.2] <title> is empty
+    [best practice] obsolete <plaintext> element (everything after it is shown as raw text)
+-->
+<html lang="zz-ZZ">
+<head>
+  <title>
+  </title>
+</head>
+<body>
+  <main>
+    <h1>Page 10</h1>
+    <p>This page has a main landmark and a heading, so only the lang and title errors apply.</p>
+  </main>
+<plaintext>
+Everything after the plaintext tag is raw text, including these closing tags: </body></html>

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!--
+  Page-level fixture 04/05 (whitespace-only lang, head with a stylesheet link). Expected errors on this page:
+    [3.1.1] <html> has no lang attribute
+    [2.4.2] <head> has no <title>
+    [2.4.1] links but no landmarks, headings or skip link (warning)
+-->
+<html lang="   ">
+<head>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <table><caption>Site links</caption><tr><th>Link</th></tr><tr><td><a href="/x">X</a></td></tr></table>
+  <div class="content"><p>Page 04: content without a main landmark or headings.</p></div>
+</body>
+</html>

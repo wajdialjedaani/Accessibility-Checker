@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!--
+  Page-level fixture 05/05 (xml:lang is not lang in HTML; head with a description). Expected errors on this page:
+    [3.1.1] <html> has no lang attribute
+    [2.4.2] <head> has no <title>
+    [2.4.1] links but no landmarks, headings or skip link (warning)
+-->
+<html xml:lang="en" dir="ltr">
+<head>
+  <meta name="description" content="No title here">
+</head>
+<body>
+  <ul><li><a href="/news">News</a></li><li><a href="/blog">Blog</a></li></ul>
+  <div class="content"><p>Page 05: content without a main landmark or headings.</p></div>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<!--
+  Page-level fixture 03/05 (empty lang="", empty head). Expected errors on this page:
+    [3.1.1] <html> has no lang attribute
+    [2.4.2] <head> has no <title>
+    [2.4.1] links but no landmarks, headings or skip link (warning)
+-->
+<html lang="">
+<head></head>
+<body>
+  <p>Links: <a href="/one">One</a>, <a href="/two">Two</a></p>
+  <div class="content"><p>Page 03: content without a main landmark or headings.</p></div>
+</body>
+</html>

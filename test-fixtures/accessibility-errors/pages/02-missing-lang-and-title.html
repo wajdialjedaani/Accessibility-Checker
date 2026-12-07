@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!--
+  Page-level fixture 02/05 (uppercase <HTML> and <HEAD>, head with a style block). Expected errors on this page:
+    [3.1.1] <html> has no lang attribute
+    [2.4.2] <head> has no <title>
+    [2.4.1] links but no landmarks, headings or skip link (warning)
+-->
+<HTML>
+<HEAD>
+  <style>body { font-family: sans-serif; }</style>
+</HEAD>
+<body>
+  <div><a href="/shop">Shop</a> <a href="/cart">Cart</a> <a href="/help">Help</a></div>
+  <div class="content"><p>Page 02: content without a main landmark or headings.</p></div>
+</body>
+</html>

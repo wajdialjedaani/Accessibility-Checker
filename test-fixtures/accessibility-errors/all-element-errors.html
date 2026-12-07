@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Accessibility Checker fixture: every element-level error, 5 times</title>
+
+  <!-- [2.2.1 meta refresh 1/5] plain delay -->
+  <meta http-equiv="refresh" content="30">
+  <!-- [2.2.1 meta refresh 2/5] delayed redirect, mixed-case attribute value -->
+  <meta http-equiv="Refresh" content="10; url=https://example.com/next">
+  <!-- [2.2.1 meta refresh 3/5] uppercase tag and attributes -->
+  <META HTTP-EQUIV="REFRESH" CONTENT="5;URL='/timeout'">
+  <!-- [2.2.1 meta refresh 4/5] attributes reversed, fractional delay -->
+  <meta content="1.5" http-equiv="refresh">
+  <!-- [2.2.1 meta refresh 5/5] unquoted attribute, padded value -->
+  <meta http-equiv=refresh content=" 600 ">
+
+  <!-- [1.4.4 viewport zoom 1/5] user-scalable=no -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <!-- [1.4.4 viewport zoom 2/5] maximum-scale=1 -->
+  <meta name="viewport" content="width=device-width, maximum-scale=1">
+  <!-- [1.4.4 viewport zoom 3/5] semicolon separators, user-scalable=0 -->
+  <meta name="Viewport" content="initial-scale=1.0; maximum-scale=1.0; user-scalable=0">
+  <!-- [1.4.4 viewport zoom 4/5] attributes reversed, uppercase value -->
+  <meta content="width=device-width,user-scalable=NO" name="viewport">
+  <!-- [1.4.4 viewport zoom 5/5] single quotes, maximum-scale below 2 -->
+  <meta name='viewport' content='maximum-scale=1.5'>
+</head>
+<body>
+  <!--
+    Every intentional error is preceded by a marker comment:  [SC rule n/5]
+    Everything else on this page is written to pass, so each rule fires exactly 5 times
+    (except 2.4.4, which also fires for the 5 image-only links; see README.md).
+  -->
+  <header>
+    <!-- [1.1.1 img missing alt 1/5] site logo in the header -->
+    <img src="logo.png">
+    <nav aria-label="Primary">
+      <ul>
+        <li><a href="/">Home</a></li>
+        <!-- [2.4.4 empty link 1/5] empty link in the navigation -->
+        <li><a href="/cart"></a></li>
+        <!-- [2.4.3 positive tabindex 1/5] link in the navigation -->
+        <li><a href="/help" tabindex="1">Help</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Part 1: Perceivable</h1>
+
+    <!-- ============================================================ -->
+    <h2>1.1.1 Images without an alt attribute</h2>
+    <!-- [1.1.1 img missing alt 2/5] inline image inside a sentence -->
+    <p>Click the <img src="icon-gear.png" width="16" height="16"> icon to open settings.</p>
+    <!-- [1.1.1 img missing alt 3/5] uppercase, self-closing -->
+    <IMG SRC="photo-3.jpg" />
+    <!-- [1.1.1 img missing alt 4/5] multi-line attributes inside a figure; title is not a substitute for alt -->
+    <figure>
+      <img
+        src="chart-4.png"
+        class="chart"
+        title="Quarterly chart">
+      <figcaption>Quarterly results</figcaption>
+    </figure>
+    <table>
+      <caption>Gallery</caption>
+      <tr><th>Item</th></tr>
+      <!-- [1.1.1 img missing alt 5/5] image in a table cell, single quotes, unquoted attribute -->
+      <tr><td><img src='thumb-5.jpg' data-id=5></td></tr>
+    </table>
+
+    <!-- ============================================================ -->
+    <h2>1.1.1 Image-only links without alt text</h2>
+    <!-- [1.1.1 image-only link 1/5] empty alt -->
+    <a href="/home"><img src="home.png" alt=""></a>
+    <nav aria-label="Social">
+      <!-- [1.1.1 image-only link 2/5] whitespace-only alt, inside a nav -->
+      <a href="https://example.com/social"><img src="social.svg" alt="   "></a>
+    </nav>
+    <!-- [1.1.1 image-only link 3/5] uppercase -->
+    <A HREF="/basket"><IMG SRC="basket.png" ALT=""></A>
+    <!-- [1.1.1 image-only link 4/5] image nested in a span -->
+    <a href="/search"><span><img src="search.png" alt=""></span></a>
+    <!-- [1.1.1 image-only link 5/5] multi-line, self-closing image -->
+    <a href='/profile'
+       class="avatar"><img src="me.jpg" alt="" /></a>
+
+    <!-- ============================================================ -->
+    <h2>1.1.1 Image buttons without alt text</h2>
+    <!-- [1.1.1 image button 1/5] uppercase, no alt -->
+    <INPUT TYPE="IMAGE" SRC="go.png">
+    <!-- [1.1.1 image button 2/5] inside a form, has a name but no alt -->
+    <form action="/find"><input type="image" src="search-btn.png" name="q"></form>
+    <!-- [1.1.1 image button 3/5] empty alt, single quotes -->
+    <input type='image' src='submit.png' alt=''>
+    <!-- [1.1.1 image button 4/5] unquoted, empty title -->
+    <input type=image src=next.png title="">
+    <!-- [1.1.1 image button 5/5] in a table cell, whitespace alt -->
+    <table><caption>Rows</caption><tr><th>Delete</th></tr><tr><td><input type="image" src="del.png" alt="   "></td></tr></table>
+
+    <h2>1.1.1 Image-map areas without alt text</h2>
+    <img src="campus.png" alt="Campus map" usemap="#campus-map">
+    <map name="campus-map">
+      <!-- [1.1.1 area 1/5] rectangle, no alt -->
+      <area shape="rect" coords="0,0,50,50" href="/library">
+      <!-- [1.1.1 area 2/5] circle, empty alt -->
+      <area shape="circle" coords="100,100,20" href="/gym" alt="">
+      <!-- [1.1.1 area 3/5] uppercase polygon -->
+      <AREA SHAPE="poly" COORDS="0,0,10,0,10,10" HREF="/pool">
+      <!-- [1.1.1 area 4/5] whitespace alt -->
+      <area shape="rect" coords="60,0,90,30" href="/cafe" alt="  ">
+    </map>
+    <img src="floor.png" alt="Floor plan" usemap="#floor-map">
+    <map name="floor-map">
+      <!-- [1.1.1 area 5/5] second image map, self-closing -->
+      <area shape="default" href="/floor" />
+    </map>
+
+    <h2>1.1.1 Objects without a text alternative</h2>
+    <!-- [1.1.1 object 1/5] no fallback content -->
+    <object data="report.pdf" type="application/pdf"></object>
+    <!-- [1.1.1 object 2/5] only param elements inside -->
+    <object data="clip.swf"><param name="autoplay" value="false"></object>
+    <!-- [1.1.1 object 3/5] uppercase -->
+    <OBJECT DATA="map.svg" TYPE="image/svg+xml"></OBJECT>
+    <!-- [1.1.1 object 4/5] whitespace title -->
+    <object data="chart.svg" title="  "></object>
+    <!-- [1.1.1 object 5/5] fallback hidden with aria-hidden -->
+    <object data="tour.mp4"><span aria-hidden="true">Hidden fallback</span></object>
+
+    <h2>1.1.1 role="img" without an accessible name</h2>
+    <!-- [1.1.1 role img 1/5] svg without a title -->
+    <svg role="img" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>
+    <!-- [1.1.1 role img 2/5] div -->
+    <div role="img" class="rating-stars"></div>
+    <!-- [1.1.1 role img 3/5] whitespace aria-label -->
+    <span role="img" aria-label="  ">&#9733;&#9733;&#9733;</span>
+    <!-- [1.1.1 role img 4/5] svg with an empty title -->
+    <svg role="img" viewBox="0 0 10 10"><title></title><rect width="10" height="10"/></svg>
+    <!-- [1.1.1 role img 5/5] uppercase tag, role with a fallback token -->
+    <SVG ROLE="img graphics-symbol" VIEWBOX="0 0 8 8"><path d="M0 0h8v8H0z"/></SVG>
+
+    <!-- ============================================================ -->
+    <h2>1.2.2 Videos without captions</h2>
+    <!-- [1.2.2 captions 1/5] -->
+    <video src="tour.mp4" controls></video>
+    <!-- [1.2.2 captions 2/5] multiple sources, no track -->
+    <video controls width="320">
+      <source src="intro.webm" type="video/webm">
+      <source src="intro.mp4" type="video/mp4">
+    </video>
+    <!-- [1.2.2 captions 3/5] has a track, but it is audio descriptions, not captions -->
+    <video src="talk.mp4" controls><track kind="descriptions" src="talk.desc.vtt" srclang="en"></video>
+    <!-- [1.2.2 captions 4/5] uppercase -->
+    <VIDEO SRC="demo.mp4" CONTROLS></VIDEO>
+    <!-- [1.2.2 captions 5/5] chapters track only -->
+    <video src="lecture.mp4" controls preload="none"><track kind="chapters" src="chapters.vtt"></video>
+
+    <!-- ============================================================ -->
+    <h2>1.3.1 Inputs without a label</h2>
+    <!-- [1.3.1 input label 1/5] placeholder is not a label -->
+    <input type="text" id="nolabel-1" placeholder="First name">
+    <!-- [1.3.1 input label 2/5] password -->
+    <p>Password <input type="password" name="pw"></p>
+    <!-- [1.3.1 input label 3/5] uppercase radio -->
+    <INPUT TYPE="RADIO" NAME="plan">
+    <!-- [1.3.1 input label 4/5] file input inside a list -->
+    <ul><li>Attach: <input type="file" name="upload"></li></ul>
+    <!-- [1.3.1 input label 5/5] untyped input (defaults to text); the label points at a different id -->
+    <label for="wrong-id">Email</label> <input id="nolabel-5">
+
+    <!-- ============================================================ -->
+    <h2>1.3.1 Selects without a label</h2>
+    <!-- [1.3.1 select label 1/5] -->
+    <select name="country"><option>Canada</option></select>
+    <!-- [1.3.1 select label 2/5] has an id, but no label uses it -->
+    <select id="nolabel-sel-2"><option>A</option></select>
+    <!-- [1.3.1 select label 3/5] label is adjacent but not associated -->
+    <label>Size</label><select id="nolabel-sel-3"><option>M</option></select>
+    <!-- [1.3.1 select label 4/5] text in a span is not a label; optgroup -->
+    <div class="field"><span>Colour</span> <select name="colour"><optgroup label="Warm"><option>Red</option></optgroup></select></div>
+    <!-- [1.3.1 select label 5/5] uppercase, boolean attribute -->
+    <SELECT MULTIPLE NAME="tags"><OPTION>news</OPTION></SELECT>
+
+    <!-- ============================================================ -->
+    <h2>1.3.1 Textareas without a label</h2>
+    <!-- [1.3.1 textarea label 1/5] -->
+    <textarea></textarea>
+    <!-- [1.3.1 textarea label 2/5] placeholder only -->
+    <textarea id="nolabel-ta-2" rows="3" placeholder="Comments"></textarea>
+    <!-- [1.3.1 textarea label 3/5] preceding paragraph is not a label -->
+    <p>Notes:</p><textarea name="notes"></textarea>
+    <!-- [1.3.1 textarea label 4/5] uppercase, unquoted -->
+    <TEXTAREA COLS=40></TEXTAREA>
+    <!-- [1.3.1 textarea label 5/5] label for a different id -->
+    <label for="ta-other">Bio</label><textarea id="nolabel-ta-5"></textarea>
+
+    <!-- ============================================================ -->
+    <h2>1.3.1 Tables without a caption (warning)</h2>
+    <!-- [1.3.1 table caption 1/5] -->
+    <table><tr><th>Name</th><th>Role</th></tr><tr><td>Ada</td><td>Engineer</td></tr></table>
+    <!-- [1.3.1 table caption 2/5] thead and tbody -->
+    <table>
+      <thead><tr><th scope="col">Plan</th><th scope="col">Price</th></tr></thead>
+      <tbody><tr><td>Basic</td><td>$5</td></tr></tbody>
+    </table>
+    <!-- [1.3.1 table caption 3/5] uppercase -->
+    <TABLE><TR><TH>City</TH></TR><TR><TD>Oslo</TD></TR></TABLE>
+    <!-- [1.3.1 table caption 4/5] figcaption does not replace caption -->
+    <figure>
+      <figcaption>Opening hours</figcaption>
+      <table><tr><th>Day</th><th>Hours</th></tr><tr><td>Mon</td><td>9-5</td></tr></table>
+    </figure>
+    <aside>
+      <!-- [1.3.1 table caption 5/5] table inside an aside, obsolete summary attribute -->
+      <table summary="Stock levels"><tr><th>SKU</th></tr><tr><td>A-1</td></tr></table>
+    </aside>
+
+    <!-- ============================================================ -->
+    <h2>1.3.1 Empty table headers</h2>
+    <table>
+      <caption>Scores</caption>
+      <tr>
+        <!-- [1.3.1 empty th 1/5] -->
+        <th></th>
+        <!-- [1.3.1 empty th 2/5] whitespace -->
+        <th> </th>
+        <!-- [1.3.1 empty th 3/5] image with empty alt -->
+        <th><img src="sort.png" alt=""></th>
+      </tr>
+      <tr><td>Ada</td><td>98</td><td>1</td></tr>
+    </table>
+    <table>
+      <caption>Inventory</caption>
+      <TR>
+        <!-- [1.3.1 empty th 4/5] uppercase, non-breaking space entity -->
+        <TH>&nbsp;</TH>
+        <!-- [1.3.1 empty th 5/5] empty span -->
+        <th scope="col"><span></span></th>
+      </TR>
+      <tr><td>Desk</td><td>4</td></tr>
+    </table>
+
+    <!-- ============================================================ -->
+    <h2>1.3.1 Skipped heading levels (warning)</h2>
+    <!-- [1.3.1 heading skip 1/5] h2 -> h4 -->
+    <h4>Skips from h2 to h4</h4>
+    <h3>Back to h3 (fine)</h3>
+    <!-- [1.3.1 heading skip 2/5] h3 -> h5 -->
+    <h5>Skips from h3 to h5</h5>
+    <h4>Back to h4 (fine)</h4>
+    <!-- [1.3.1 heading skip 3/5] h4 -> h6, uppercase -->
+    <H6>Skips from h4 to h6</H6>
+    <!-- Skips 4/5 and 5/5 are in the <aside> and <footer> near the end of the page. -->
+
+    <!-- ============================================================ -->
+    <h2>1.3.1 Radio groups without fieldset and legend</h2>
+    <!-- [1.3.1 radio group 1/5] radios in separate paragraphs -->
+    <form action="/survey-1">
+      <p><input type="radio" name="r1" id="r1-yes"><label for="r1-yes">Yes</label></p>
+      <p><input type="radio" name="r1" id="r1-no"><label for="r1-no">No</label></p>
+    </form>
+    <!-- [1.3.1 radio group 2/5] two radios in one paragraph -->
+    <form action="/survey-2"><p><input type="radio" name="r2" id="r2-a"><label for="r2-a">A</label> <input type="radio" name="r2" id="r2-b"><label for="r2-b">B</label></p></form>
+    <!-- [1.3.1 radio group 3/5] three options, POST -->
+    <form method="post" action="/survey-3">
+      <p><input type="radio" name="r3" id="r3-s"><label for="r3-s">Small</label></p>
+      <p><input type="radio" name="r3" id="r3-m"><label for="r3-m">Medium</label></p>
+      <p><input type="radio" name="r3" id="r3-l"><label for="r3-l">Large</label></p>
+    </form>
+    <!-- [1.3.1 radio group 4/5] mixed with a labelled text field -->
+    <form action="/survey-4">
+      <label for="r4-name">Name</label><input type="text" id="r4-name">
+      <p><input type="radio" name="r4" id="r4-email"><label for="r4-email">Email me</label></p>
+      <p><input type="radio" name="r4" id="r4-call"><label for="r4-call">Call me</label></p>
+    </form>
+    <!-- [1.3.1 radio group 5/5] uppercase tags -->
+    <FORM ACTION="/survey-5">
+      <P><INPUT type="radio" NAME="r5" ID="r5-on"><LABEL FOR="r5-on">On</LABEL></P>
+      <P><INPUT type="radio" NAME="r5" ID="r5-off"><LABEL FOR="r5-off">Off</LABEL></P>
+    </FORM>
+
+    <!-- ============================================================ -->
+    <h2>1.3.1 Fieldsets without a legend</h2>
+    <!-- [1.3.1 fieldset legend 1/5] -->
+    <form action="/fs-1"><fieldset><input type="checkbox" id="fs1-news"><label for="fs1-news">Newsletter</label></fieldset></form>
+    <!-- [1.3.1 fieldset legend 2/5] heading used instead of legend -->
+    <form action="/fs-2">
+      <fieldset>
+        <h3>Contact details</h3>
+        <label for="fs2-phone">Phone</label><input type="text" id="fs2-phone">
+      </fieldset>
+    </form>
+    <!-- [1.3.1 fieldset legend 3/5] uppercase -->
+    <FORM ACTION="/fs-3"><FIELDSET><LABEL FOR="fs3-city">City</LABEL><INPUT TYPE="text" ID="fs3-city"></FIELDSET></FORM>
+    <!-- [1.3.1 fieldset legend 4/5] disabled fieldset -->
+    <form action="/fs-4"><fieldset disabled><label for="fs4-code">Code</label><input type="text" id="fs4-code"></fieldset></form>
+    <!-- [1.3.1 fieldset legend 5/5] fieldset with a name attribute -->
+    <form action="/fs-5">
+      <fieldset name="prefs">
+        <input type="checkbox" id="fs5-dark"><label for="fs5-dark">Dark mode</label>
+      </fieldset>
+    </form>
+
+    <!-- ============================================================ -->
+    <h2>1.3.1 Legends outside a fieldset</h2>
+    <!-- [1.3.1 stray legend 1/5] -->
+    <form action="/lg-1"><legend>Contact</legend><label for="lg1-name">Name</label><input type="text" id="lg1-name"></form>
+    <!-- [1.3.1 stray legend 2/5] multi-line -->
+    <form action="/lg-2">
+      <legend>Shipping</legend>
+      <label for="lg2-zip">Postal code</label>
+      <input type="text" id="lg2-zip">
+    </form>
+    <!-- [1.3.1 stray legend 3/5] uppercase -->
+    <FORM ACTION="/lg-3"><LEGEND>Billing</LEGEND><LABEL FOR="lg3-card">Card</LABEL><INPUT TYPE="text" ID="lg3-card"></FORM>
+    <!-- [1.3.1 stray legend 4/5] legend after the controls -->
+    <form action="/lg-4"><label for="lg4-q">Query</label><input type="text" id="lg4-q"><legend>Search</legend></form>
+    <!-- [1.3.1 stray legend 5/5] empty form apart from the legend -->
+    <form action="/lg-5"><legend>Nothing to group</legend></form>
+
+    <!-- ============================================================ -->
+    <h2>1.3.1 ARIA menus without menu items</h2>
+    <!-- [1.3.1 aria menu 1/5] plain list items -->
+    <ul role="menu"><li>Cut</li><li>Copy</li></ul>
+    <!-- [1.3.1 aria menu 2/5] buttons without menuitem role -->
+    <div role="menu"><button type="button">Paste</button></div>
+    <!-- [1.3.1 aria menu 3/5] links inside list items -->
+    <ul role="menu"><li><a href="/open">Open</a></li></ul>
+    <!-- [1.3.1 aria menu 4/5] empty menu -->
+    <div role="menu"></div>
+    <!-- [1.3.1 aria menu 5/5] presentation spans -->
+    <div role="menu"><span role="presentation">Help</span></div>
+
+    <!-- ============================================================ -->
+    <h2>1.3.1 List items outside a list</h2>
+    <!-- [1.3.1 li outside list 1/5] li in a div -->
+    <div><li>Orphan item</li></div>
+    <!-- [1.3.1 li outside list 2/5] li in a section -->
+    <section aria-label="Orphan list"><li>Another orphan</li></section>
+    <!-- [1.3.1 li outside list 3/5] breadcrumb items directly in a nav -->
+    <nav aria-label="Breadcrumb"><li><a href="/docs">Docs</a></li></nav>
+    <!-- [1.3.1 li outside list 4/5] li in a table cell -->
+    <table><caption>Steps</caption><tr><th>Step</th></tr><tr><td><li>Preheat the oven</li></td></tr></table>
+    <!-- [1.3.1 li outside list 5/5] uppercase, inside a blockquote -->
+    <blockquote><LI>Quoted list item</LI></blockquote>
+
+    <h2>1.3.1 Definition terms and descriptions outside a dl</h2>
+    <!-- [1.3.1 dt/dd outside dl 1/5 and 2/5] dt and dd in a div -->
+    <div class="definitions"><dt>Weight</dt><dd>2 kg</dd></div>
+    <!-- [1.3.1 dt/dd outside dl 3/5] dd in a span -->
+    <span><dd>Lonely definition</dd></span>
+    <!-- [1.3.1 dt/dd outside dl 4/5] dt in a section -->
+    <section aria-label="Glossary"><dt>Latency</dt></section>
+    <!-- [1.3.1 dt/dd outside dl 5/5] uppercase dd in a blockquote -->
+    <blockquote><DD>Quoted description</DD></blockquote>
+
+    <!-- ============================================================ -->
+    <h2>1.3.5 Invalid autocomplete values</h2>
+    <!-- [1.3.5 autocomplete 1/5] misspelled token -->
+    <label for="ac-1">Email</label><input type="email" id="ac-1" autocomplete="e-mail">
+    <!-- [1.3.5 autocomplete 2/5] made-up token -->
+    <label for="ac-2">First name</label><input type="text" id="ac-2" autocomplete="firstname">
+    <!-- [1.3.5 autocomplete 3/5] contact type on a non-contact field -->
+    <label for="ac-3">Postal code</label><input type="text" id="ac-3" autocomplete="work postal-code">
+    <!-- [1.3.5 autocomplete 4/5] on a select -->
+    <label for="ac-4">Country</label><select id="ac-4" autocomplete="country-code"><option>CA</option></select>
+    <!-- [1.3.5 autocomplete 5/5] on a textarea, uppercase attribute -->
+    <label for="ac-5">Address</label><TEXTAREA ID="ac-5" AUTOCOMPLETE="address"></TEXTAREA>
+
+    <!-- ============================================================ -->
+    <h2>1.4.2 Media without controls</h2>
+    <!-- [1.4.2 media controls 1/5] autoplaying audio -->
+    <audio src="intro.mp3" autoplay></audio>
+    <!-- [1.4.2 media controls 2/5] audio with a source element -->
+    <audio><source src="podcast.ogg" type="audio/ogg"></audio>
+    <!-- [1.4.2 media controls 3/5] muted background video -->
+    <video src="bg-loop.mp4" autoplay muted loop></video>
+    <!-- [1.4.2 media controls 4/5] uppercase -->
+    <AUDIO SRC="jingle.mp3" LOOP></AUDIO>
+    <!-- [1.4.2 media controls 5/5] inline video -->
+    <video src="ad.mp4" autoplay muted playsinline></video>
+
+    <!-- ============================================================ -->
+    <h2>1.4.3 Low contrast text (inline styles)</h2>
+    <!-- [1.4.3 contrast 1/5] 3-digit hex, 2.85:1 -->
+    <p style="color: #999; background-color: #fff">Light grey on white</p>
+    <!-- [1.4.3 contrast 2/5] 6-digit hex, no spaces, background shorthand -->
+    <span style="background:#ffffff;color:#aaaaaa">Pale grey on white</span>
+    <!-- [1.4.3 contrast 3/5] rgb() colours -->
+    <div style="color: rgb(255, 0, 0); background-color: rgb(255, 128, 128)">Red on pink</div>
+    <!-- [1.4.3 contrast 4/5] named colours on a link -->
+    <a href="/sale" style="color: yellow; background-color: white">Sale</a>
+    <!-- [1.4.3 contrast 5/5] large text still below 3:1 -->
+    <p style="font-size: 24px; color: #aaa; background-color: #fff">Large text at 2.32:1</p>
+
+    <h1>Part 2: Operable</h1>
+
+    <!-- ============================================================ -->
+    <h2>2.1.1 Links without href</h2>
+    <!-- [2.1.1 a without href 1/5] script-only link -->
+    <a onclick="openMenu()">Menu</a>
+    <!-- [2.1.1 a without href 2/5] named anchor -->
+    <a name="top">Back-to-top target</a>
+    <!-- [2.1.1 a without href 3/5] uppercase -->
+    <A ID="anchor-3">Anchor three</A>
+    <!-- [2.1.1 a without href 4/5] target but no href -->
+    <a target="_blank">Opens nothing</a>
+    <!-- [2.1.1 a without href 5/5] tabindex and key handler, still not a real link -->
+    <a tabindex="0" onclick="go()" onkeydown="go()">Scripted link</a>
+
+    <!-- ============================================================ -->
+    <h2>2.1.1 Mouse-only handlers</h2>
+    <!-- [2.1.1 onmouseover 1/5] -->
+    <button type="button" onmouseover="showTip(1)">Help one</button>
+    <!-- [2.1.1 onmouseover 2/5] link preview -->
+    <a href="/p2" onmouseover="preview(2)">Preview two</a>
+    <!-- [2.1.1 onmouseover 3/5] image zoom -->
+    <img src="zoom.png" alt="Zoomable product" onmouseover="zoom(this)">
+    <!-- [2.1.1 onmouseover 4/5] focusable span -->
+    <span tabindex="0" onmouseover="highlight()">Hover text</span>
+    <!-- [2.1.1 onmouseover 5/5] uppercase attribute -->
+    <div ONMOUSEOVER="show()">Hover region</div>
+
+    <!-- [2.1.1 onmouseout 1/5] -->
+    <button type="button" onmouseout="hideTip(1)">Tip one</button>
+    <!-- [2.1.1 onmouseout 2/5] -->
+    <a href="/p3" onmouseout="unpreview()">Preview three</a>
+    <!-- [2.1.1 onmouseout 3/5] single quotes -->
+    <div onmouseout='reset()'>Reset region</div>
+    <!-- [2.1.1 onmouseout 4/5] has onfocus, but onmouseout needs onblur -->
+    <span tabindex="0" onmouseout="dim()" onfocus="lit()">Glow</span>
+    <!-- [2.1.1 onmouseout 5/5] uppercase -->
+    <P ONMOUSEOUT="collapse()">Collapsible paragraph</P>
+
+    <!-- [2.1.1 onmouseleave 1/5] -->
+    <button type="button" onmouseleave="close1()">Panel one</button>
+    <!-- [2.1.1 onmouseleave 2/5] -->
+    <div onmouseleave="close2()">Flyout two</div>
+    <!-- [2.1.1 onmouseleave 3/5] in a list -->
+    <ul><li onmouseleave="close3()">Submenu three</li></ul>
+    <!-- [2.1.1 onmouseleave 4/5] unquoted -->
+    <section aria-label="Card four" onmouseleave=close4()>Card four</section>
+    <!-- [2.1.1 onmouseleave 5/5] uppercase -->
+    <DIV ONMOUSELEAVE="close5()">Flyout five</DIV>
+
+    <!-- [2.1.1 onmousedown 1/5] -->
+    <div onmousedown="startDrag(1)">Draggable one</div>
+    <!-- [2.1.1 onmousedown 2/5] -->
+    <button type="button" onmousedown="press()">Press</button>
+    <!-- [2.1.1 onmousedown 3/5] has onkeyup, but not onkeydown -->
+    <span tabindex="0" onmousedown="pick()" onkeyup="pick()">Pick</span>
+    <!-- [2.1.1 onmousedown 4/5] on a table cell -->
+    <table><caption>Board</caption><tr><th>Cell</th></tr><tr><td onmousedown="mark()">Mark me</td></tr></table>
+    <!-- [2.1.1 onmousedown 5/5] uppercase -->
+    <OL><LI ONMOUSEDOWN="drag5()">Drag five</LI></OL>
+
+    <!-- ============================================================ -->
+    <h2>2.1.1 Click handlers that are not keyboard accessible</h2>
+    <!-- [2.1.1 onclick 1/5] div button -->
+    <div onclick="addToCart()">Add to cart</div>
+    <!-- [2.1.1 onclick 2/5] span link -->
+    <span class="link" onclick="openNext()">Next</span>
+    <!-- [2.1.1 onclick 3/5] list item -->
+    <ul><li onclick="selectOption(1)">Option one</li></ul>
+    <!-- [2.1.1 onclick 4/5] uppercase image -->
+    <IMG SRC="close.png" ALT="Close" ONCLICK="closeDialog()">
+    <!-- [2.1.1 onclick 5/5] focusable but no key handler -->
+    <div tabindex="0" onclick="toggle()">Toggle details</div>
+
+    <!-- ============================================================ -->
+    <h2>2.1.1 Interactive roles that cannot be focused</h2>
+    <!-- [2.1.1 role focus 1/5] -->
+    <div role="button">Save</div>
+    <!-- [2.1.1 role focus 2/5] -->
+    <span role="link">Read more</span>
+    <!-- [2.1.1 role focus 3/5] -->
+    <div role="tab" aria-selected="true">Overview</div>
+    <!-- [2.1.1 role focus 4/5] -->
+    <div role="checkbox" aria-checked="false">Accept terms</div>
+    <!-- [2.1.1 role focus 5/5] -->
+    <div role="slider" aria-valuenow="3" aria-label="Volume"></div>
+
+    <!-- ============================================================ -->
+    <h2>2.2.2 Moving content</h2>
+    <!-- [2.2.2 marquee 1/5] -->
+    <marquee>Sale ends today!</marquee>
+    <!-- [2.2.2 marquee 2/5] -->
+    <marquee behavior="alternate">Bouncing text</marquee>
+    <!-- [2.2.2 marquee 3/5] uppercase -->
+    <MARQUEE DIRECTION="up">Rising text</MARQUEE>
+    <!-- [2.2.2 marquee 4/5] inside a paragraph -->
+    <p>News: <marquee scrollamount="10">Breaking headline</marquee></p>
+    <!-- [2.2.2 marquee 5/5] in a table cell -->
+    <table><caption>Ticker</caption><tr><th>Feed</th></tr><tr><td><marquee loop="3">Stock prices</marquee></td></tr></table>
+
+    <!-- [2.2.2 blink 1/5] -->
+    <blink>New!</blink>
+    <!-- [2.2.2 blink 2/5] inside a heading -->
+    <h3><blink>Hot</blink> deals</h3>
+    <!-- [2.2.2 blink 3/5] uppercase -->
+    <BLINK>Alert</BLINK>
+    <!-- [2.2.2 blink 4/5] inside a link -->
+    <a href="/offer"><blink>Limited offer</blink></a>
+    <!-- [2.2.2 blink 5/5] in a list -->
+    <ul><li><blink>Flashing item</blink></li></ul>
+
+    <!-- ============================================================ -->
+    <h2>2.4.3 Positive tabindex (warning)</h2>
+    <!-- 1/5 is in the header navigation -->
+    <!-- [2.4.3 positive tabindex 2/5] button -->
+    <button type="button" tabindex="2">Second stop</button>
+    <!-- [2.4.3 positive tabindex 3/5] input named via aria-label -->
+    <input type="text" tabindex="3" aria-label="Search">
+    <!-- [2.4.3 positive tabindex 4/5] focusable div -->
+    <div tabindex="10">Focusable panel</div>
+    <!-- [2.4.3 positive tabindex 5/5] uppercase, unquoted -->
+    <label for="ti-5">Sort</label><SELECT ID="ti-5" TABINDEX=99><OPTION>Newest</OPTION></SELECT>
+
+    <!-- ============================================================ -->
+    <h2>2.4.4 Links with no text</h2>
+    <!-- 1/5 is in the header navigation -->
+    <!-- [2.4.4 empty link 2/5] whitespace only -->
+    <a href="/next">   </a>
+    <!-- [2.4.4 empty link 3/5] decorative icon only -->
+    <a href="/home-icon"><span class="icon icon-home" aria-hidden="true"></span></a>
+    <!-- [2.4.4 empty link 4/5] hidden svg only -->
+    <a href="/svg"><svg width="16" height="16" aria-hidden="true"></svg></a>
+    <!-- [2.4.4 empty link 5/5] uppercase, empty span -->
+    <A HREF="/upper"><SPAN></SPAN></A>
+
+    <!-- ============================================================ -->
+    <h2>2.4.6 Empty headings</h2>
+    <!-- [2.4.6 empty heading 1/5] -->
+    <h3></h3>
+    <!-- [2.4.6 empty heading 2/5] whitespace -->
+    <h3>   </h3>
+    <!-- [2.4.6 empty heading 3/5] empty span -->
+    <h3><span></span></h3>
+    <!-- [2.4.6 empty heading 4/5] image with empty alt -->
+    <h3><img src="logo-small.png" alt=""></h3>
+    <!-- [2.4.6 empty heading 5/5] uppercase, non-breaking space -->
+    <H3>&nbsp;</H3>
+
+    <!-- ============================================================ -->
+    <h2>2.5.3 Accessible name does not contain the visible label (warning)</h2>
+    <!-- [2.5.3 label in name 1/5] -->
+    <button type="button" aria-label="Submit form">Send</button>
+    <!-- [2.5.3 label in name 2/5] -->
+    <a href="/docs" aria-label="Documentation">Read the guide</a>
+    <!-- [2.5.3 label in name 3/5] custom button -->
+    <div role="button" tabindex="0" aria-label="Close panel">Dismiss</div>
+    <!-- [2.5.3 label in name 4/5] -->
+    <button type="button" aria-label="Next">Continue to step 2</button>
+    <!-- [2.5.3 label in name 5/5] visible text after a hidden icon -->
+    <a href="/account" aria-label="Profile settings"><span aria-hidden="true">*</span> My account</a>
+
+    <!-- ============================================================ -->
+    <h2>2.5.8 Small targets (warning, inline sizes)</h2>
+    <!-- [2.5.8 target size 1/5] -->
+    <button type="button" aria-label="Close" style="width: 16px; height: 16px">×</button>
+    <!-- [2.5.8 target size 2/5] only the width is too small -->
+    <button type="button" aria-label="Previous" style="width:20px;height:30px">‹</button>
+    <!-- [2.5.8 target size 3/5] tiny checkbox -->
+    <input type="checkbox" id="ts-3" style="width: 12px; height: 12px"><label for="ts-3">Tiny checkbox</label>
+    <!-- [2.5.8 target size 4/5] image button sized with attributes -->
+    <input type="image" src="go-small.png" alt="Go" width="16" height="16">
+    <!-- [2.5.8 target size 5/5] custom button -->
+    <div role="button" tabindex="0" aria-label="Menu" style="width: 18px; height: 18px">≡</div>
+
+    <h1>Part 3: Understandable</h1>
+
+    <!-- ============================================================ -->
+    <h2>3.1.2 Invalid language on parts of the page</h2>
+    <!-- [3.1.2 lang of parts 1/5] language name instead of code -->
+    <p lang="french">Bonjour tout le monde</p>
+    <!-- [3.1.2 lang of parts 2/5] unassigned code -->
+    <span lang="xx">Unknown words</span>
+    <!-- [3.1.2 lang of parts 3/5] underscore instead of hyphen -->
+    <blockquote lang="de_DE">Guten Tag</blockquote>
+    <!-- [3.1.2 lang of parts 4/5] uppercase attribute, single letter -->
+    <q LANG="e">Quoted text</q>
+    <!-- [3.1.2 lang of parts 5/5] numeric -->
+    <div lang="123">Numbers are not languages</div>
+
+    <!-- ============================================================ -->
+    <h2>3.2.1 Focus causes a change of context (warning)</h2>
+    <!-- [3.2.1 onfocus 1/5] opens a window -->
+    <a href="/deals" onfocus="window.open('/popup')">Deals</a>
+    <!-- [3.2.1 onfocus 2/5] submits a form -->
+    <label for="of-2">Promo code</label><input type="text" id="of-2" onfocus="this.form.submit()">
+    <!-- [3.2.1 onfocus 3/5] navigates -->
+    <label for="of-3">Region</label><select id="of-3" onfocus="location.href='/regions'"><option>EU</option></select>
+    <!-- [3.2.1 onfocus 4/5] location.assign -->
+    <button type="button" onfocus="location.assign('/start')">Start</button>
+    <!-- [3.2.1 onfocus 5/5] window.location assignment -->
+    <label for="of-5">Feedback</label><textarea id="of-5" onfocus="window.location = '/feedback'"></textarea>
+
+    <!-- ============================================================ -->
+    <h2>3.2.2 Changing a value causes a change of context (warning)</h2>
+    <!-- [3.2.2 onchange 1/5] auto-submit select -->
+    <label for="oc-1">Sort by</label><select id="oc-1" onchange="this.form.submit()"><option>Price</option></select>
+    <!-- [3.2.2 onchange 2/5] navigation select -->
+    <label for="oc-2">Jump to</label><select id="oc-2" onchange="location.href = this.value"><option value="/a">A</option></select>
+    <!-- [3.2.2 onchange 3/5] checkbox submits -->
+    <input type="checkbox" id="oc-3" onchange="document.forms[0].submit()"><label for="oc-3">Show sold out</label>
+    <!-- [3.2.2 onchange 4/5] oninput opens a window -->
+    <label for="oc-4">Search</label><input type="text" id="oc-4" oninput="window.open('/s?q=' + this.value)">
+    <!-- [3.2.2 onchange 5/5] uppercase, location.replace -->
+    <label for="oc-5">Notes</label><TEXTAREA ID="oc-5" ONCHANGE="location.replace('/saved')"></TEXTAREA>
+
+    <!-- ============================================================ -->
+    <h2>3.3.2 Inputs with more than one label (warning)</h2>
+    <!-- [3.3.2 input labels 1/5] two explicit labels -->
+    <label for="ml-1">Phone</label><label for="ml-1">Mobile</label><input type="text" id="ml-1">
+    <!-- [3.3.2 input labels 2/5] explicit plus wrapping label -->
+    <label for="ml-2">Email</label><label>Work email <input type="text" id="ml-2"></label>
+    <!-- [3.3.2 input labels 3/5] three labels on a password -->
+    <label for="ml-3">Password</label><label for="ml-3">Secret</label><label for="ml-3">PIN</label><input type="password" id="ml-3">
+    <!-- [3.3.2 input labels 4/5] checkbox, labels on both sides -->
+    <label for="ml-4">Agree</label><input type="checkbox" id="ml-4"><label for="ml-4">to the terms</label>
+    <!-- [3.3.2 input labels 5/5] uppercase file input -->
+    <LABEL FOR="ml-5">Upload</LABEL><LABEL FOR="ml-5">Attachment</LABEL><INPUT TYPE="file" ID="ml-5">
+
+    <h2>3.3.2 Selects with more than one label (warning)</h2>
+    <!-- [3.3.2 select labels 1/5] -->
+    <label for="msl-1">Size</label><label for="msl-1">Choose one</label><select id="msl-1"><option>M</option></select>
+    <!-- [3.3.2 select labels 2/5] explicit plus wrapping -->
+    <label for="msl-2">Colour</label><label>Pick a colour <select id="msl-2"><option>Red</option></select></label>
+    <!-- [3.3.2 select labels 3/5] labels separated by text -->
+    <label for="msl-3">Month</label> / <label for="msl-3">Mois</label> <select id="msl-3"><option>Jan</option></select>
+    <!-- [3.3.2 select labels 4/5] multiple select -->
+    <label for="msl-4">Tags</label><label for="msl-4">Categories</label><select id="msl-4" multiple><option>News</option></select>
+    <!-- [3.3.2 select labels 5/5] uppercase -->
+    <LABEL FOR="msl-5">Year</LABEL><LABEL FOR="msl-5">Model year</LABEL><SELECT ID="msl-5"><OPTION>2026</OPTION></SELECT>
+
+    <h2>3.3.2 Textareas with more than one label (warning)</h2>
+    <!-- [3.3.2 textarea labels 1/5] -->
+    <label for="mtl-1">Bio</label><label for="mtl-1">Max 200 words</label><textarea id="mtl-1"></textarea>
+    <!-- [3.3.2 textarea labels 2/5] explicit plus wrapping -->
+    <label for="mtl-2">Message</label><label>Your message <textarea id="mtl-2"></textarea></label>
+    <!-- [3.3.2 textarea labels 3/5] three labels -->
+    <label for="mtl-3">Notes</label><label for="mtl-3">Optional</label><label for="mtl-3">Private</label><textarea id="mtl-3"></textarea>
+    <!-- [3.3.2 textarea labels 4/5] labels in different paragraphs -->
+    <p><label for="mtl-4">Address</label></p><p><label for="mtl-4">Street and number</label></p><textarea id="mtl-4"></textarea>
+    <!-- [3.3.2 textarea labels 5/5] uppercase -->
+    <LABEL FOR="mtl-5">Review</LABEL><LABEL FOR="mtl-5">Your opinion</LABEL><TEXTAREA ID="mtl-5"></TEXTAREA>
+
+    <h2>3.3.2 Empty labels</h2>
+    <!-- [3.3.2 empty label 1/5] -->
+    <label for="el-1"></label><input type="text" id="el-1">
+    <!-- [3.3.2 empty label 2/5] whitespace -->
+    <label for="el-2">  </label><input type="text" id="el-2">
+    <!-- [3.3.2 empty label 3/5] empty span -->
+    <label for="el-3"><span></span></label><input type="password" id="el-3">
+    <!-- [3.3.2 empty label 4/5] uppercase -->
+    <LABEL FOR="el-4"></LABEL><INPUT TYPE="checkbox" ID="el-4">
+    <!-- [3.3.2 empty label 5/5] image with empty alt -->
+    <label for="el-5"><img src="star.png" alt=""></label><input type="radio" id="el-5" name="el">
+
+    <!-- ============================================================ -->
+    <h2>3.3.8 Paste blocked on password fields</h2>
+    <!-- [3.3.8 paste blocked 1/5] -->
+    <label for="pb-1">Password</label><input type="password" id="pb-1" onpaste="return false">
+    <!-- [3.3.8 paste blocked 2/5] extra whitespace and semicolon -->
+    <label for="pb-2">New password</label><input type="password" id="pb-2" onpaste="return  false;">
+    <!-- [3.3.8 paste blocked 3/5] preventDefault -->
+    <label for="pb-3">Confirm password</label><input type="password" id="pb-3" onpaste="event.preventDefault()">
+    <!-- [3.3.8 paste blocked 4/5] uppercase attribute -->
+    <label for="pb-4">PIN</label><INPUT TYPE="password" ID="pb-4" ONPASTE="return false">
+    <!-- [3.3.8 paste blocked 5/5] wrapped in a function -->
+    <label for="pb-5">Passphrase</label><input type="password" id="pb-5" onpaste="(function (e) { e.preventDefault(); })(event)">
+
+    <h1>Part 4: Robust</h1>
+
+    <!-- ============================================================ -->
+    <h2>4.1.2 Buttons with no accessible name</h2>
+    <!-- [4.1.2 empty button 1/5] -->
+    <button></button>
+    <!-- [4.1.2 empty button 2/5] whitespace -->
+    <button type="button">   </button>
+    <!-- [4.1.2 empty button 3/5] hidden icon only -->
+    <button type="submit"><svg aria-hidden="true" width="16" height="16"></svg></button>
+    <!-- [4.1.2 empty button 4/5] uppercase, image with empty alt -->
+    <BUTTON><IMG SRC="trash.png" ALT=""></BUTTON>
+    <!-- [4.1.2 empty button 5/5] icon-font span -->
+    <button class="icon"><span class="icon-gear"></span></button>
+
+    <!-- ============================================================ -->
+    <h2>4.1.2 Input buttons with no value</h2>
+    <!-- [4.1.2 input button 1/5] -->
+    <input type="button">
+    <!-- [4.1.2 input button 2/5] empty value -->
+    <input type="button" value="">
+    <!-- [4.1.2 input button 3/5] whitespace value -->
+    <input type="button" value="   ">
+    <!-- [4.1.2 input button 4/5] submit with an explicitly empty value -->
+    <input type="submit" value="">
+    <!-- [4.1.2 input button 5/5] uppercase reset with an empty value -->
+    <INPUT TYPE="RESET" VALUE="">
+
+    <!-- ============================================================ -->
+    <h2>4.1.2 Duplicate IDs</h2>
+    <!-- [4.1.2 duplicate id 1/5, 2/5, 3/5] the same id used three times -->
+    <div id="dup-a">First</div>
+    <p id="dup-a">Second</p>
+    <span id="dup-a">Third</span>
+    <!-- [4.1.2 duplicate id 4/5, 5/5] another id used twice -->
+    <section id="dup-b" aria-label="Duplicate section">Fourth</section>
+    <DIV ID="dup-b">Fifth</DIV>
+
+    <!-- ============================================================ -->
+    <h2>4.1.2 Broken ARIA references</h2>
+    <!-- [4.1.2 broken aria 1/5] aria-labelledby points to nothing -->
+    <section aria-labelledby="missing-heading">Section text</section>
+    <!-- [4.1.2 broken aria 2/5] both ids in the list are missing -->
+    <div aria-describedby="hint-1 hint-2">Described div</div>
+    <!-- [4.1.2 broken aria 3/5] one valid id, one missing -->
+    <p id="real-desc">Real description</p>
+    <p aria-describedby="real-desc missing-desc">Partially described</p>
+    <!-- [4.1.2 broken aria 4/5] empty reference -->
+    <div aria-labelledby="">Empty reference</div>
+    <!-- [4.1.2 broken aria 5/5] uppercase attribute name -->
+    <NAV ARIA-LABELLEDBY="nav-title-missing"><a href="/n">Nav link</a></NAV>
+
+    <!-- ============================================================ -->
+    <h2>4.1.2 Frames without a title</h2>
+    <!-- [4.1.2 iframe title 1/5] -->
+    <iframe src="https://example.com/map"></iframe>
+    <!-- [4.1.2 iframe title 2/5] empty title -->
+    <iframe src="/ad.html" title=""></iframe>
+    <!-- [4.1.2 iframe title 3/5] whitespace title, srcdoc -->
+    <iframe srcdoc="<p>Hello</p>" title="   "></iframe>
+    <!-- [4.1.2 iframe title 4/5] uppercase -->
+    <IFRAME SRC="/widget"></IFRAME>
+    <!-- [4.1.2 iframe title 5/5] a name is not a title -->
+    <iframe src="/chat" name="chat-frame"></iframe>
+
+    <!-- ============================================================ -->
+    <h2>4.1.2 Focusable content inside aria-hidden (warning)</h2>
+    <!-- [4.1.2 aria-hidden focus 1/5] link inside -->
+    <div aria-hidden="true"><a href="/promo">Promo</a></div>
+    <!-- [4.1.2 aria-hidden focus 2/5] the element itself is focusable -->
+    <button type="button" aria-hidden="true">Hidden button</button>
+    <!-- [4.1.2 aria-hidden focus 3/5] tabindex 0 -->
+    <span aria-hidden="true" tabindex="0">Star</span>
+    <!-- [4.1.2 aria-hidden focus 4/5] form field inside -->
+    <div aria-hidden="true"><label for="ah-4">Hidden field</label><input type="text" id="ah-4"></div>
+    <!-- [4.1.2 aria-hidden focus 5/5] link in a paragraph -->
+    <p aria-hidden="true">Text with a <a href="/x">link</a></p>
+
+    <!-- ============================================================ -->
+    <h2>4.1.2 Invalid ARIA roles</h2>
+    <!-- [4.1.2 invalid role 1/5] typo -->
+    <div role="buton">Typo role</div>
+    <!-- [4.1.2 invalid role 2/5] abstract role -->
+    <div role="widget">Abstract role</div>
+    <!-- [4.1.2 invalid role 3/5] made-up role -->
+    <div role="nav">Made-up role</div>
+    <!-- [4.1.2 invalid role 4/5] HTML element name, uppercase -->
+    <DIV ROLE="HEADER">Element name as a role</DIV>
+    <!-- [4.1.2 invalid role 5/5] empty role -->
+    <div role="">Empty role</div>
+
+    <!-- ============================================================ -->
+    <h2>4.1.2 Invalid ARIA attributes</h2>
+    <!-- [4.1.2 invalid aria attr 1/5] aria-labeledby (missing l) -->
+    <section aria-labeledby="real-desc">Misspelled reference</section>
+    <!-- [4.1.2 invalid aria attr 2/5] aria-role does not exist -->
+    <div aria-role="button">Wrong attribute</div>
+    <!-- [4.1.2 invalid aria attr 3/5] aria-hiden -->
+    <span aria-hiden="true">Typo</span>
+    <!-- [4.1.2 invalid aria attr 4/5] aria-descripton -->
+    <p aria-descripton="Typo">Another typo</p>
+    <!-- [4.1.2 invalid aria attr 5/5] uppercase, misspelled -->
+    <DIV ARIA-REQUIERD="true">Uppercase typo</DIV>
+
+    <!-- ============================================================ -->
+    <h2>4.1.2 Roles missing required ARIA attributes</h2>
+    <!-- [4.1.2 required aria 1/5] -->
+    <div role="checkbox" tabindex="0">Subscribe</div>
+    <!-- [4.1.2 required aria 2/5] -->
+    <div role="radiogroup" aria-label="Plan"><div role="radio" tabindex="0">Monthly</div></div>
+    <!-- [4.1.2 required aria 3/5] -->
+    <span role="switch" tabindex="0">Wi-Fi</span>
+    <!-- [4.1.2 required aria 4/5] -->
+    <div role="combobox" tabindex="0">Choose a city</div>
+    <!-- [4.1.2 required aria 5/5] -->
+    <div role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="10">Brightness</div>
+
+    <!-- ============================================================ -->
+    <h2>4.1.2 Nested interactive elements</h2>
+    <!-- [4.1.2 nested interactive 1/5] button inside a link -->
+    <a href="/product/1"><button type="button">Buy</button></a>
+    <!-- [4.1.2 nested interactive 2/5] link inside a button -->
+    <button type="button">Open <a href="/more">more</a></button>
+    <!-- [4.1.2 nested interactive 3/5] link inside a custom button -->
+    <div role="button" tabindex="0">Card <a href="/card">details</a></div>
+    <!-- [4.1.2 nested interactive 4/5] focusable span inside a link -->
+    <a href="/article"><span tabindex="0">Inner focus</span></a>
+    <!-- [4.1.2 nested interactive 5/5] button inside a custom link -->
+    <div role="link" tabindex="0">Article <button type="button">Share</button></div>
+
+    <h1>Part 5: Best practice (not WCAG)</h1>
+    <!-- The five <h1> elements on this page are the 5 instances of "only one h1 per page". -->
+
+    <!-- ============================================================ -->
+    <h2>alt attribute on non-image inputs</h2>
+    <!-- [BP input alt 1/5] -->
+    <label for="ia-1">Name</label><input type="text" id="ia-1" alt="Name">
+    <!-- [BP input alt 2/5] -->
+    <label for="ia-2">Password</label><input type="password" id="ia-2" alt="Password">
+    <!-- [BP input alt 3/5] -->
+    <input type="checkbox" id="ia-3" alt="Agree"><label for="ia-3">Agree</label>
+    <!-- [BP input alt 4/5] -->
+    <input type="email" aria-label="Email" alt="Email">
+    <!-- [BP input alt 5/5] uppercase -->
+    <LABEL FOR="ia-5">Age</LABEL><INPUT TYPE="number" ID="ia-5" ALT="Age">
+
+    <!-- ============================================================ -->
+    <h2>Obsolete and presentational elements</h2>
+    <!-- [BP acronym 1-5/5] -->
+    <p><acronym title="World Wide Web">WWW</acronym>, <acronym>NASA</acronym>, <ACRONYM TITLE="As soon as possible">ASAP</ACRONYM></p>
+    <ul><li><acronym title="Frequently asked questions">FAQ</acronym></li><li><acronym title='Point of sale'>POS</acronym></li></ul>
+
+    <!-- [BP applet 1-5/5] -->
+    <applet code="Game.class" width="300" height="200">Java game</applet>
+    <applet code="Clock.class"></applet>
+    <APPLET CODE="Chart.class">Chart</APPLET>
+    <div><applet archive="tools.jar" code="Tool.class">Tool</applet></div>
+    <applet code=Ticker.class>Ticker</applet>
+
+    <!-- [BP basefont 1-5/5] -->
+    <basefont size="3">
+    <basefont color="red">
+    <BASEFONT FACE="Arial">
+    <p><basefont size=4> Base font in a paragraph</p>
+    <basefont />
+
+    <!-- [BP big 1-5/5] -->
+    <p><big>Big one</big> <big>Big two</big></p>
+    <BIG>Big three</BIG>
+    <ul><li><big>Big four</big></li></ul>
+    <h3><big>Big five</big></h3>
+
+    <!-- [BP center 1-5/5] -->
+    <center>Centered one</center>
+    <center><p>Centered two</p></center>
+    <CENTER>Centered three</CENTER>
+    <div><center>Centered four</center></div>
+    <center
+      class="banner">Centered five</center>
+
+    <!-- [BP dir 1-5/5] -->
+    <dir>Directory one</dir>
+    <dir compact>Directory two</dir>
+    <DIR>Directory three</DIR>
+    <div><dir>Directory four</dir></div>
+    <dir class="files">Directory five</dir>
+
+    <!-- [BP embed 1-5/5] -->
+    <embed src="movie.swf">
+    <embed src="chart.svg" type="image/svg+xml">
+    <EMBED SRC="sound.mid">
+    <div><embed src="game.swf" width="400" height="300"></div>
+    <embed src="doc.pdf" />
+
+    <!-- [BP font 1-5/5] -->
+    <font color="red">Red font</font>
+    <font size="5">Large font</font>
+    <FONT FACE="Verdana">Verdana font</FONT>
+    <p><font color=blue>Blue font in a paragraph</font></p>
+    <font size="+1" color="#333">Combined font</font>
+
+    <!-- [BP isindex 1-5/5] -->
+    <isindex prompt="Search"></isindex>
+    <isindex></isindex>
+    <ISINDEX PROMPT="Find"></ISINDEX>
+    <div><isindex action="/search"></isindex></div>
+    <isindex prompt='Query'></isindex>
+
+    <!-- [BP menu 1-5/5] -->
+    <menu><li>Copy</li></menu>
+    <menu type="toolbar"><li>Paste</li></menu>
+    <MENU><LI>Cut</LI></MENU>
+    <div><menu><li>Undo</li></menu></div>
+    <menu></menu>
+
+    <!-- [BP noframes 1-5/5] (contents are raw text) -->
+    <noframes>Your browser does not support frames.</noframes>
+    <noframes></noframes>
+    <NOFRAMES>Frames are required.</NOFRAMES>
+    <div><noframes>Fallback text</noframes></div>
+    <noframes>Last fallback</noframes>
+
+    <!-- [BP s 1-5/5] -->
+    <p><s>$40</s> $30, <s>$25</s> $20</p>
+    <S>Old price</S>
+    <ul><li><s>Done task</s></li></ul>
+    <td-free-zone><s>Struck in a custom element</s></td-free-zone>
+
+    <!-- [BP strike 1-5/5] -->
+    <strike>Strike one</strike>
+    <p><strike>Strike two</strike></p>
+    <STRIKE>Strike three</STRIKE>
+    <ul><li><strike>Strike four</strike></li></ul>
+    <strike class="old">Strike five</strike>
+
+    <!-- [BP tt 1-5/5] -->
+    <p>Run <tt>npm install</tt> then <tt>npm test</tt>.</p>
+    <TT>Teletype three</TT>
+    <ul><li><tt>Teletype four</tt></li></ul>
+    <tt
+      class="mono">Teletype five</tt>
+
+    <!-- [BP u 1-5/5] -->
+    <u>Underline one</u>
+    <p><u>Underline two</u> and <u>three</u></p>
+    <U>Underline four</U>
+    <ul><li><u>Underline five</u></li></ul>
+
+    <!-- [BP i 1-5/5] -->
+    <p>Do <i>not</i> refreeze. <i>Really</i>.</p>
+    <I>Italic three</I>
+    <ul><li><i>Italic four</i></li></ul>
+    <blockquote><i>Italic five</i></blockquote>
+
+    <!-- [BP b 1-5/5] -->
+    <p><b>Warning:</b> hot. <b>Caution:</b> sharp.</p>
+    <B>Bold three</B>
+    <ul><li><b>Bold four</b></li></ul>
+    <table><caption>Bold cell</caption><tr><th>Header</th></tr><tr><td><b>Bold five</b></td></tr></table>
+
+    <aside aria-label="Related">
+      <h2>Related links</h2>
+      <!-- [1.3.1 heading skip 4/5] h2 -> h4 inside an aside -->
+      <h4>Skipped level in the sidebar</h4>
+      <p><a href="/related">A related article</a></p>
+    </aside>
+  </main>
+
+  <footer>
+    <h2>Footer</h2>
+    <!-- [1.3.1 heading skip 5/5] h2 -> h5 in the footer, single-quoted class -->
+    <h5 class='legal'>Legal notice</h5>
+    <p>&copy; 2026 Example Corp</p>
+  </footer>
+</body>
+</html>

@@ -16,17 +16,22 @@ type Props =
       data: string;
     };
 
-export default function GenerateReportContent(props: Props) {
+export default function GenerateReportContent(props: Props): string {
   if (props.type === "webview") {
-    const { stylesPath, scriptsPath } = props;
+    //Plain placeholder substitution. (Previously the file was eval'd as a template literal, which executes any
+    //${...} expression in the HTML.) Function replacers avoid String.replace's special `$&`/`$'` patterns.
     const html = fs.readFileSync(props.viewPath).toString();
-    return eval(`\`${html}\``);
-  } else if (props.type === "file") {
+    return html
+      .replace(/\$\{stylesPath\}/g, () => props.stylesPath.toString())
+      .replace(/\$\{scriptsPath\}/g, () => props.scriptsPath.toString());
+  } else {
     const scriptPattern = /<script.*src="\${scriptsPath}".*<\/script>/m;
     const linkPattern = /<link.*href="\${stylesPath}".*>/m;
+    //Escape "<" so data containing "</script>" (e.g. in a file path) cannot terminate the inline script early.
+    const safeData = props.data.replace(/</g, "\\u003c");
     const bundledJS = props.scriptsPaths.reduce((jsString, path) => {
       return jsString + `<script>${fs.readFileSync(path.fsPath).toString()}</script>\n`;
-    }, `<script>const data=${props.data}</script>\n`);
+    }, `<script>const data=${safeData}</script>\n`);
 
     //Append each css file to a single string
     const bundledCSS = props.stylesPaths.reduce((cssString, path) => {
@@ -34,8 +39,8 @@ export default function GenerateReportContent(props: Props) {
     }, "");
 
     let html = fs.readFileSync(props.viewPath).toString();
-    html = html.replace(linkPattern, `<style>${bundledCSS}</style>`);
-    html = html.replace(scriptPattern, bundledJS);
+    html = html.replace(linkPattern, () => `<style>${bundledCSS}</style>`);
+    html = html.replace(scriptPattern, () => bundledJS);
     return html;
   }
 }

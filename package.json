@@ -22,12 +22,16 @@
       {
         "command": "accessibility-checker.generateReportFile",
         "title": "Generate Report File"
+      },
+      {
+        "command": "accessibility-checker.generateJson",
+        "title": "Generate JSON Data"
       }
     ],
     "walkthroughs": [
       {
         "id": "report",
-        "title": "Generat Report",
+        "title": "Generate Report",
         "description": "A walkthrough to generate a report for Accessibility Checker",
         "steps": [
           {
@@ -36,7 +40,7 @@
             "description": "This will run the Generate Report command \n[Generate Report](command:accessibility-checker.generateReport)",
             "media": {
               "image": "media/generate_report.gif",
-              "altText": "Empty image"
+              "altText": "Running the Generate Report command opens a report with charts of accessibility violations"
             },
             "completionEvents": [
               "onCommand.accessibility-checker.generateReport"
@@ -62,18 +66,36 @@
               },
               "input element has alt attribute": {
                 "type": "boolean"
+              },
+              "image button, area, object or role='img' element missing a text alternative.": {
+                "type": "boolean"
               }
             },
             "additionalProperties": false,
             "default": {
               "Image used as anchor is missing valid Alt text.": true,
               "img element missing alt attribute": true,
-              "input element has alt attribute": true
+              "input element has alt attribute": true,
+              "image button, area, object or role='img' element missing a text alternative.": true
+            }
+          },
+          "accessibilityChecker.perceivable.timeBasedMedia": {
+            "type": "object",
+            "order": 2,
+            "description": "Enable and disable specific guidelines.",
+            "properties": {
+              "video element missing a captions track.": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "default": {
+              "video element missing a captions track.": true
             }
           },
           "accessibilityChecker.perceivable.adaptable": {
             "type": "object",
-            "order": 2,
+            "order": 3,
             "description": "Enable and disable specific guidelines.",
             "properties": {
               "input element, type of 'text', has no text in label.": {
@@ -85,10 +107,10 @@
               "input element, type of 'password', missing an associated label.": {
                 "type": "boolean"
               },
-              "input element, type of 'radio', missing an associated label": {
+              "input element, type of 'radio', missing an associated label.": {
                 "type": "boolean"
               },
-              "input element, type of 'radio', has no text in label": {
+              "input element, type of 'radio', has no text in label.": {
                 "type": "boolean"
               },
               "textarea element missing an associated label.": {
@@ -97,7 +119,7 @@
               "Label text is empty for select statement.": {
                 "type": "boolean"
               },
-              "input element, type of 'file', has no text in label": {
+              "input element, type of 'file', has no text in label.": {
                 "type": "boolean"
               },
               "input element, type of 'file', missing an associated label.": {
@@ -106,7 +128,7 @@
               "input element, type of 'password', has no text in label.": {
                 "type": "boolean"
               },
-              "select element missing an associated label": {
+              "select element missing an associated label.": {
                 "type": "boolean"
               },
               "input element, type of 'checkbox', has no text in label.": {
@@ -115,7 +137,7 @@
               "input element, type of 'checkbox', missing an associated label.": {
                 "type": "boolean"
               },
-              "button has no text in label": {
+              "button has no text in label.": {
                 "type": "boolean"
               },
               "Include a caption for each table.": {
@@ -128,6 +150,12 @@
                 "type": "boolean"
               },
               "Textarea elements should only have one associated label": {
+                "type": "boolean"
+              },
+              "list item not contained in a list.": {
+                "type": "boolean"
+              },
+              "autocomplete attribute has an invalid value.": {
                 "type": "boolean"
               }
             },
@@ -150,15 +178,17 @@
               "Include a caption for each table.": true,
               "Empty Button": true,
               "Select elements should only have one associated label": true,
-              "Textarea elements should only have one associated label": true
+              "Textarea elements should only have one associated label": true,
+              "list item not contained in a list.": true,
+              "autocomplete attribute has an invalid value.": true
             }
           },
           "accessibilityChecker.perceivable.distinguishable": {
             "type": "object",
-            "order": 3,
+            "order": 4,
             "description": "Enable and disable specific guidelines.",
             "properties": {
-              "font used": {
+              "font used.": {
                 "type": "boolean"
               },
               "i (italic) element used": {
@@ -175,6 +205,12 @@
               },
               "Video and audio tags should have control attribute for pausing and volume": {
                 "type": "boolean"
+              },
+              "text contrast below minimum (inline styles).": {
+                "type": "boolean"
+              },
+              "viewport meta tag disables zooming.": {
+                "type": "boolean"
               }
             },
             "additionalProperties": false,
@@ -184,7 +220,9 @@
               "b (bold) element used": true,
               "bold element used": true,
               "italic element used": true,
-              "Video and audio tags should have control attribute for pausing and volume": true
+              "Video and audio tags should have control attribute for pausing and volume": true,
+              "text contrast below minimum (inline styles).": true,
+              "viewport meta tag disables zooming.": true
             }
           }
         }
@@ -208,6 +246,12 @@
               },
               "script not keyboard accessible - onmouse missing onblur": {
                 "type": "boolean"
+              },
+              "click handler on an element that is not keyboard accessible.": {
+                "type": "boolean"
+              },
+              "interactive ARIA role on an element that cannot receive focus.": {
+                "type": "boolean"
               }
             },
             "additionalProperties": false,
@@ -215,7 +259,9 @@
               "onmouseover event handler missing onfocus event handler": true,
               "script not keyboard accessible - onmouseout missing onblur": true,
               "onmousedown event missing onkeydown event": true,
-              "script not keyboard accessible - onmouse missing onblur": true
+              "script not keyboard accessible - onmouse missing onblur": true,
+              "click handler on an element that is not keyboard accessible.": true,
+              "interactive ARIA role on an element that cannot receive focus.": true
             }
           },
           "accessibilityChecker.operable.enoughTime": {
@@ -270,6 +316,12 @@
               },
               "There should only be one <h1> per page": {
                 "type": "boolean"
+              },
+              "page has no way to bypass repeated blocks.": {
+                "type": "boolean"
+              },
+              "tabindex greater than 0 used.": {
+                "type": "boolean"
               }
             },
             "additionalProperties": false,
@@ -283,7 +335,27 @@
               "Header nesting - header following h4 is incorrect.": true,
               "Header nesting - header following h5 is incorrect.": true,
               "Include an href attribute to make text a hyperlink": true,
-              "There should only be one <h1> per page": true
+              "There should only be one <h1> per page": true,
+              "page has no way to bypass repeated blocks.": true,
+              "tabindex greater than 0 used.": true
+            }
+          },
+          "accessibilityChecker.operable.inputModalities": {
+            "type": "object",
+            "order": 4,
+            "description": "Enable and disable specific guidelines.",
+            "properties": {
+              "accessible name does not contain the visible label.": {
+                "type": "boolean"
+              },
+              "target smaller than 24 by 24 CSS pixels (inline styles).": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "default": {
+              "accessible name does not contain the visible label.": true,
+              "target smaller than 24 by 24 CSS pixels (inline styles).": true
             }
           }
         }
@@ -301,17 +373,39 @@
               },
               "document has invalid language code": {
                 "type": "boolean"
+              },
+              "element has invalid language code.": {
+                "type": "boolean"
               }
             },
             "additionalProperties": false,
             "default": {
               "document language not identified": true,
-              "document has invalid language code": true
+              "document has invalid language code": true,
+              "element has invalid language code.": true
+            }
+          },
+          "accessibilityChecker.understandable.predictable": {
+            "type": "object",
+            "order": 2,
+            "description": "Enable and disable specific guidelines.",
+            "properties": {
+              "onfocus handler changes context.": {
+                "type": "boolean"
+              },
+              "onchange handler changes context.": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "default": {
+              "onfocus handler changes context.": true,
+              "onchange handler changes context.": true
             }
           },
           "accessibilityChecker.understandable.inputAssistance": {
             "type": "object",
-            "order": 2,
+            "order": 3,
             "description": "Enable and disable specific guidelines.",
             "properties": {
               "label text is empty": {
@@ -319,12 +413,16 @@
               },
               "input element has more than one associated label": {
                 "type": "boolean"
+              },
+              "paste blocked on password field.": {
+                "type": "boolean"
               }
             },
             "additionalProperties": false,
             "default": {
               "label text is empty": true,
-              "input element has more than one associated label": true
+              "input element has more than one associated label": true,
+              "paste blocked on password field.": true
             }
           }
         }
@@ -339,11 +437,35 @@
             "properties": {
               "id attribute is not unique": {
                 "type": "boolean"
+              },
+              "frame or iframe missing title.": {
+                "type": "boolean"
+              },
+              "aria-hidden element contains focusable content.": {
+                "type": "boolean"
+              },
+              "invalid ARIA role.": {
+                "type": "boolean"
+              },
+              "invalid ARIA attribute.": {
+                "type": "boolean"
+              },
+              "ARIA role missing required attributes.": {
+                "type": "boolean"
+              },
+              "interactive element nested inside another interactive element.": {
+                "type": "boolean"
               }
             },
             "additionalProperties": false,
             "default": {
-              "id attribute is not unique": true
+              "id attribute is not unique": true,
+              "frame or iframe missing title.": true,
+              "aria-hidden element contains focusable content.": true,
+              "invalid ARIA role.": true,
+              "invalid ARIA attribute.": true,
+              "ARIA role missing required attributes.": true,
+              "interactive element nested inside another interactive element.": true
             }
           }
         }
